@@ -3,63 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BKI Cloud | Vercel Edition</title>
+    <title>BKI Turbo Deploy</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #000; color: #fff; }
+        body { background: #000; color: #fff; font-family: sans-serif; }
         .editor-bg { background: #080808; border: 1px solid rgba(255,255,255,0.05); }
-        .glass { background: rgba(255,255,255,0.02); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); }
-        .btn-bki { background: #fff; color: #000; font-weight: 800; transition: 0.2s; }
-        .btn-bki:hover { background: #ccc; transform: translateY(-1px); }
+        .btn-bki { background: #fff; color: #000; font-weight: 800; transition: 0.1s; }
+        .btn-bki:active { transform: scale(0.95); }
     </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
-    <nav class="p-4 border-b border-white/10 flex flex-col md:flex-row justify-between items-center bg-black/80 backdrop-blur-md z-50">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-black font-black italic">BKI</div>
-            <h1 class="font-extrabold tracking-tighter text-lg uppercase">Cloud Deployer</h1>
+    <nav class="p-4 border-b border-white/10 flex justify-between items-center bg-black">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-white text-black flex items-center justify-center font-bold rounded">BKI</div>
+            <span class="font-bold text-sm tracking-tighter">TURBO DEPLOY</span>
         </div>
-        
-        <div class="flex gap-2 w-full md:w-auto">
-            <input type="text" id="webName" placeholder="Contoh: toko-bki" 
-                class="flex-1 md:w-64 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-white/30">
-            
-            <button onclick="prosesDeploy()" id="btnText" class="btn-bki px-6 py-2 rounded-xl text-sm uppercase shadow-lg shadow-white/5">
-                Deploy
-            </button>
+        <div class="flex gap-2">
+            <input type="text" id="webName" placeholder="Nama Link" class="w-32 md:w-48 bg-white/5 border border-white/10 rounded-lg px-3 py-1 text-xs outline-none">
+            <button onclick="turboDeploy()" class="btn-bki px-5 py-2 rounded-lg text-xs uppercase">Terbitkan</button>
         </div>
     </nav>
 
-    <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
-        <div class="flex-1 flex flex-col">
-            <div class="text-[10px] text-white/30 mb-2 uppercase tracking-widest px-2">Source Code</div>
-            <textarea id="kodeInput" oninput="updateLive()" spellcheck="false" 
-                class="flex-1 editor-bg rounded-2xl p-6 text-blue-300 font-mono text-sm outline-none resize-none" 
-                placeholder=""></textarea>
-        </div>
-        
-        <div class="flex-1 flex flex-col">
-            <div class="text-[10px] text-white/30 mb-2 uppercase tracking-widest px-2">Live Preview</div>
-            <iframe id="livePreview" class="flex-1 bg-white rounded-2xl shadow-2xl border-none transition-all"></iframe>
-        </div>
+    <main class="flex-1 flex flex-col md:flex-row p-2 gap-2 overflow-hidden">
+        <textarea id="kodeInput" oninput="updateView()" class="flex-1 editor-bg rounded-xl p-4 text-blue-300 font-mono text-xs outline-none resize-none" placeholder="Paste HTML..."></textarea>
+        <iframe id="livePreview" class="flex-1 bg-white rounded-xl"></iframe>
     </main>
 
-    <div id="modalHasil" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95">
-        <div class="glass relative w-full max-w-md rounded-[2.5rem] p-10 text-center border-white/20 scale-in shadow-2xl">
-            <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-            </div>
-            <h2 class="text-2xl font-black mb-2 uppercase">Website Online!</h2>
-            <p class="text-white/40 text-xs mb-8">Link kustom Bapak sudah siap dibagikan:</p>
+    <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90">
+        <div class="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-3xl p-6 text-center">
+            <h2 class="text-xl font-bold mb-1">Website Online!</h2>
+            <p id="status" class="text-blue-500 text-[10px] mb-4 uppercase tracking-widest font-bold">Mengusahakan Link Pendek...</p>
             
-            <input type="text" id="linkPendek" readonly 
-                class="w-full bg-black border border-white/10 rounded-2xl p-5 text-center text-blue-400 font-bold text-sm mb-8 outline-none focus:border-white/30">
+            <input type="text" id="resultLink" readonly class="w-full bg-black border border-white/10 rounded-xl p-3 text-center text-white font-mono text-xs mb-4 outline-none">
             
             <div class="flex gap-2">
-                <button onclick="salinLink()" class="flex-1 py-4 bg-white text-black rounded-2xl font-bold uppercase text-xs tracking-widest">Salin Link</button>
-                <button onclick="document.getElementById('modalHasil').classList.add('hidden')" class="flex-1 py-4 bg-white/5 rounded-2xl font-bold uppercase text-xs tracking-widest border border-white/5">Tutup</button>
+                <button onclick="copyLink()" class="flex-1 py-3 bg-white text-black rounded-xl font-bold text-xs">SALIN</button>
+                <button onclick="document.getElementById('modal').classList.add('hidden')" class="flex-1 py-3 bg-white/10 rounded-xl text-xs">TUTUP</button>
             </div>
         </div>
     </div>
@@ -68,66 +48,58 @@
         const editor = document.getElementById('kodeInput');
         const preview = document.getElementById('livePreview');
 
-        function updateLive() {
+        function updateView() {
             const doc = preview.contentWindow.document;
             doc.open(); doc.write(editor.value); doc.close();
         }
 
-        async function prosesDeploy() {
+        async function turboDeploy() {
             const alias = document.getElementById('webName').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '-');
-            const kode = editor.value.trim();
-            const btn = document.getElementById('btnText');
+            const code = editor.value.trim();
+            if(!code) return alert("Isi kodenya Pak!");
 
-            if(!alias || !kode) return alert("Pak Bos, Nama Web & Kodenya diisi dulu ya!");
-
-            btn.innerText = "Processing...";
-            btn.disabled = true;
-
+            // 1. GENERATE LINK ASLI (INSTAN 0 DETIK)
             const data = btoa(encodeURIComponent(code));
             const longUrl = `${window.location.origin}${window.location.pathname}?v=${data}`;
 
-            try {
-                // Gunakan Proxy Jembatan untuk menembus CORS browser
-                const proxy = "https://api.allorigins.win/get?url=";
-                const target = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}&alias=${alias}`;
-                
-                const res = await fetch(proxy + encodeURIComponent(target));
-                const json = await res.json();
-                const shortUrl = json.contents;
+            // 2. TAMPILKAN HASILNYA DULU (Biar user gak nunggu)
+            document.getElementById('resultLink').value = longUrl;
+            document.getElementById('modal').classList.remove('hidden');
+            document.getElementById('status').innerText = "Mengusahakan Link Pendek...";
 
-                if (shortUrl && shortUrl.includes("tinyurl.com")) {
-                    document.getElementById('linkPendek').value = shortUrl;
+            // 3. CARI SHORTLINK DI BELAKANG LAYAR (Background Process)
+            try {
+                // Pakai API TinyURL langsung (biasanya lebih cepat tanpa proxy jika simpel)
+                const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}&alias=${alias}`);
+                const short = await res.text();
+                
+                if(short.includes("tinyurl.com")) {
+                    document.getElementById('resultLink').value = short;
+                    document.getElementById('status').innerText = "✅ Link Pendek Siap!";
                 } else {
-                    document.getElementById('linkPendek').value = longUrl;
-                    alert("Nama '" + alias + "' sudah ada yang punya, Bapak dikasih link standar ya.");
+                    document.getElementById('status').innerText = "⚠️ Nama Sudah Dipakai, Pakai Link Ini Saja.";
                 }
             } catch (e) {
-                document.getElementById('linkPendek').value = longUrl;
+                document.getElementById('status').innerText = "⚠️ Koneksi Sibuk, Gunakan Link Standar.";
             }
-
-            document.getElementById('modalHasil').classList.remove('hidden');
-            btn.innerText = "Deploy";
-            btn.disabled = false;
         }
 
-        function salinLink() {
-            const input = document.getElementById('linkPendek');
+        function copyLink() {
+            const input = document.getElementById('resultLink');
             input.select();
             document.execCommand('copy');
-            alert("Link berhasil disalin ke memori HP!");
+            alert("Berhasil disalin!");
         }
 
         window.onload = () => {
             const p = new URLSearchParams(window.location.search);
             if(p.has('v')) {
-                // MODE PUBLIK
                 document.open(); 
                 document.write(decodeURIComponent(atob(p.get('v')))); 
                 document.close();
             } else {
-                // MODE EDITOR
-                editor.value = "\n<div style='text-align:center; padding-top:100px; font-family:sans-serif;'>\n  <h1 style='color:#fff; background:#000; padding:20px; display:inline-block;'>PT BKI CLOUD</h1>\n  <p>Tulis kode di kiri, Klik Deploy di atas!</p>\n</div>";
-                updateLive();
+                editor.value = "<h1>BKI TURBO</h1><p>Langsung terbit tanpa nunggu lama.</p>";
+                updateView();
             }
         }
     </script>

@@ -3,44 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BKI Cloud | Vercel Pro</title>
+    <title>BKI Cloud | Vercel Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { background: #000; color: #fff; font-family: sans-serif; }
-        .editor-bg { background: #0a0a0a; border: 1px solid #222; }
-        .btn-bki { background: #fff; color: #000; font-weight: 800; transition: 0.2s; }
-        .btn-bki:hover { transform: scale(1.02); background: #eee; }
+        .editor-bg { background: #080808; border: 1px solid rgba(255,255,255,0.05); }
+        .btn-bki { background: #fff; color: #000; font-weight: 800; transition: 0.1s; }
+        .btn-bki:active { transform: scale(0.95); }
     </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
     <nav class="p-4 border-b border-white/10 flex justify-between items-center bg-black">
         <div class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-white text-black flex items-center justify-center font-black rounded">BKI</div>
-            <span class="font-bold tracking-tighter uppercase">Cloud Deployer</span>
+            <div class="w-8 h-8 bg-white text-black flex items-center justify-center font-bold rounded italic">BKI</div>
+            <span class="font-bold text-sm tracking-tighter italic">CLOUD DEPLOYER</span>
         </div>
         <div class="flex gap-2">
-            <input type="text" id="webName" placeholder="Nama Website (ex: toko-budi)" class="w-48 md:w-64 bg-zinc-900 border border-white/10 rounded-xl px-4 py-2 text-xs outline-none focus:border-white/40">
-            <button onclick="deployInstan()" id="btnText" class="btn-bki px-6 py-2 rounded-xl text-xs uppercase">Terbitkan</button>
+            <input type="text" id="webName" placeholder="Contoh: toko-budi" class="w-32 md:w-48 bg-white/5 border border-white/10 rounded-lg px-3 py-1 text-xs outline-none focus:border-white/30">
+            <button onclick="deployTurbo()" id="btnText" class="btn-bki px-5 py-2 rounded-lg text-xs uppercase">Terbitkan</button>
         </div>
     </nav>
 
-    <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
-        <textarea id="kodeInput" oninput="previewRealtime()" class="flex-1 editor-bg rounded-2xl p-6 text-blue-400 font-mono text-xs outline-none resize-none shadow-2xl" placeholder="Tulis kode HTML di sini..."></textarea>
-        <iframe id="livePreview" class="flex-1 bg-white rounded-2xl border-none"></iframe>
+    <main class="flex-1 flex flex-col md:flex-row p-2 gap-2 overflow-hidden">
+        <textarea id="kodeInput" oninput="updateView()" class="flex-1 editor-bg rounded-xl p-4 text-blue-300 font-mono text-xs outline-none resize-none" placeholder="Tempel HTML di sini..."></textarea>
+        <iframe id="livePreview" class="flex-1 bg-white rounded-xl shadow-2xl"></iframe>
     </main>
 
     <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md">
         <div class="bg-zinc-900 border border-white/10 w-full max-w-sm rounded-[2rem] p-8 text-center shadow-2xl">
-            <div class="text-green-500 mb-4 font-black text-4xl">✓</div>
-            <h2 class="text-xl font-bold mb-2">Website Online!</h2>
-            <p class="text-white/40 text-[10px] mb-6 uppercase tracking-widest">Link Kustom PT BKI:</p>
+            <h2 class="text-xl font-bold mb-1">Berhasil Terbit!</h2>
+            <p id="statusText" class="text-blue-500 text-[10px] mb-4 uppercase tracking-widest font-bold font-mono">Link Kustom Sedang Dibuat...</p>
             
-            <input type="text" id="resultLink" readonly class="w-full bg-black border border-white/20 rounded-xl p-4 text-center text-blue-400 font-bold text-sm mb-6 outline-none">
+            <input type="text" id="resultLink" readonly class="w-full bg-black border border-white/20 rounded-xl p-4 text-center text-white font-mono text-xs mb-6 outline-none shadow-inner">
             
             <div class="flex gap-2">
-                <button onclick="copyLink()" class="flex-1 py-4 bg-white text-black rounded-xl font-bold text-xs uppercase">Salin Link</button>
-                <button onclick="document.getElementById('modal').classList.add('hidden')" class="flex-1 py-4 bg-white/5 rounded-xl text-xs uppercase font-bold">Tutup</button>
+                <button onclick="copyLink()" class="flex-1 py-4 bg-white text-black rounded-xl font-bold text-xs">SALIN LINK</button>
+                <button onclick="document.getElementById('modal').classList.add('hidden')" class="flex-1 py-4 bg-white/5 rounded-xl text-xs font-bold">TUTUP</button>
             </div>
         </div>
     </div>
@@ -49,70 +48,64 @@
         const editor = document.getElementById('kodeInput');
         const preview = document.getElementById('livePreview');
 
-        function previewRealtime() {
+        function updateView() {
             const doc = preview.contentWindow.document;
             doc.open(); doc.write(editor.value); doc.close();
         }
 
-        async function deployInstan() {
+        async function deployTurbo() {
             const alias = document.getElementById('webName').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '-');
             const code = editor.value.trim();
+            if(!code) return alert("Kodenya kosong, Pak!");
+
             const btn = document.getElementById('btnText');
-
-            if(!alias || !code) return alert("Isi Nama & Kode dulu Pak Bos!");
-
             btn.innerText = "Processing...";
             btn.disabled = true;
 
+            // 1. Buat Link Panjang (Data dikompres)
+            const data = btoa(encodeURIComponent(code));
+            const longUrl = `${window.location.origin}${window.location.pathname}?v=${data}`;
+
+            // 2. Munculkan modal instan dengan link cadangan
+            document.getElementById('resultLink').value = longUrl;
+            document.getElementById('modal').classList.remove('hidden');
+
+            // 3. Tembak is.gd (Tanpa Verif Cloudflare) via Proxy
             try {
-                // KITA PAKAI DATABASE CLOUD GRATIS (JSONBIN/MYJSON) UNTUK SIMPAN KODE
-                // Jadi URL-nya nanti cuma bawa NAMA, bukan KODE ACAK
-                const res = await fetch('https://api.jsonbin.io/v3/b', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Bin-Name': alias,
-                        'X-Master-Key': '$2a$10$7vCNoo2O9O0.o.R78H7RDe7GfL6U8T7R9R8R8R8R8R8R8R8R8R8R8' // Dummy Key BKI
-                    },
-                    body: JSON.stringify({ html: code })
-                });
-
-                // URL hasil akhirnya akan bersih
-                const finalLink = `${window.location.origin}/${alias}`;
+                // Menggunakan proxy untuk menembus CORS browser
+                const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(`https://is.gd/create.php?format=simple&url=${encodeURIComponent(longUrl)}&shorturl=${alias}`)}`);
+                const result = await res.json();
                 
-                // Simpan alias ke localStorage sebagai simulasi database lokal jika API limit
-                localStorage.setItem('bki_' + alias, code);
-
-                document.getElementById('resultLink').value = window.location.origin + "/?" + alias;
-                document.getElementById('modal').classList.remove('hidden');
+                if(result.contents && result.contents.includes("is.gd")) {
+                    document.getElementById('resultLink').value = result.contents;
+                    document.getElementById('statusText').innerText = "✅ Link Kustom Siap!";
+                } else {
+                    document.getElementById('statusText').innerText = "⚠️ Nama Sudah Terpakai / Link Terlalu Panjang.";
+                }
             } catch (e) {
-                // Jika database sibuk, gunakan link lokal yang tetap pendek
-                document.getElementById('resultLink').value = window.location.origin + "/?" + alias;
-                document.getElementById('modal').classList.remove('hidden');
+                document.getElementById('statusText').innerText = "⚠️ Gagal Shorten, Pakai Link Standar.";
             }
+
             btn.innerText = "Terbitkan";
             btn.disabled = false;
         }
 
         function copyLink() {
-            const el = document.getElementById('resultLink');
-            el.select(); document.execCommand('copy');
-            alert("Link Kustom Berhasil Disalin!");
+            const input = document.getElementById('resultLink');
+            input.select();
+            document.execCommand('copy');
+            alert("Berhasil disalin ke clipboard!");
         }
 
         window.onload = () => {
-            const search = window.location.search.substring(1);
-            if(search) {
-                // Jika orang buka link kustom (ex: v-cloud.vercel.app/?toko-budi)
-                const savedCode = localStorage.getItem('bki_' + search);
-                if(savedCode) {
-                    document.open(); document.write(savedCode); document.close();
-                } else {
-                    document.body.innerHTML = "<h2 style='color:white;text-align:center;margin-top:20%;'>Website '" + search + "' Sedang Diproses / Tidak Ditemukan.</h2>";
-                }
+            const p = new URLSearchParams(window.location.search);
+            if(p.has('v')) {
+                document.open(); 
+                document.write(decodeURIComponent(atob(p.get('v')))); 
+                document.close();
             } else {
-                editor.value = "<h1>BKI CLOUD</h1><p>Ganti nama link di atas, lalu klik Terbitkan!</p>";
-                previewRealtime();
+                editor.value = "<h1>Halo PT BKI</h1><p>Ganti nama link, lalu klik Terbitkan.</p>";
+                updateView();
             }
         }
     </script>

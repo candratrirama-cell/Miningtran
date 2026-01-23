@@ -3,86 +3,131 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BKI Cloud | PT Bangga Karya Indonesia</title>
+    <title>BKI Cloud | Vercel Edition</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #000; color: #fff; }
+        .editor-bg { background: #080808; border: 1px solid rgba(255,255,255,0.05); }
+        .glass { background: rgba(255,255,255,0.02); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-bki { background: #fff; color: #000; font-weight: 800; transition: 0.2s; }
+        .btn-bki:hover { background: #ccc; transform: translateY(-1px); }
+    </style>
 </head>
-<body class="h-screen flex flex-col bg-black text-white overflow-hidden">
+<body class="h-screen flex flex-col overflow-hidden">
 
-    <nav class="p-4 border-b border-white/10 flex justify-between items-center bg-zinc-900">
-        <div class="flex items-center gap-2">
-            <div class="bg-white text-black px-2 py-1 rounded font-bold italic">BKI</div>
-            <span class="font-bold">CLOUD DEPLOYER</span>
+    <nav class="p-4 border-b border-white/10 flex flex-col md:flex-row justify-between items-center bg-black/80 backdrop-blur-md z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-black font-black italic">BKI</div>
+            <h1 class="font-extrabold tracking-tighter text-lg uppercase">Cloud Deployer</h1>
         </div>
-        <button onclick="terbitkan()" id="btn" class="bg-blue-600 px-6 py-2 rounded-lg font-bold hover:bg-blue-500 transition-all">TERBITKAN</button>
+        
+        <div class="flex gap-2 w-full md:w-auto">
+            <input type="text" id="webName" placeholder="Contoh: toko-bki" 
+                class="flex-1 md:w-64 bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-white/30">
+            
+            <button onclick="prosesDeploy()" id="btnText" class="btn-bki px-6 py-2 rounded-xl text-sm uppercase shadow-lg shadow-white/5">
+                Deploy
+            </button>
+        </div>
     </nav>
 
     <main class="flex-1 flex flex-col md:flex-row p-4 gap-4 overflow-hidden">
-        <textarea id="inputKode" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl p-4 text-blue-400 font-mono text-sm outline-none" placeholder="Tempel kode HTML Bapak di sini..."></textarea>
-        <iframe id="preview" class="flex-1 bg-white rounded-xl shadow-2xl"></iframe>
+        <div class="flex-1 flex flex-col">
+            <div class="text-[10px] text-white/30 mb-2 uppercase tracking-widest px-2">Source Code</div>
+            <textarea id="kodeInput" oninput="updateLive()" spellcheck="false" 
+                class="flex-1 editor-bg rounded-2xl p-6 text-blue-300 font-mono text-sm outline-none resize-none" 
+                placeholder=""></textarea>
+        </div>
+        
+        <div class="flex-1 flex flex-col">
+            <div class="text-[10px] text-white/30 mb-2 uppercase tracking-widest px-2">Live Preview</div>
+            <iframe id="livePreview" class="flex-1 bg-white rounded-2xl shadow-2xl border-none transition-all"></iframe>
+        </div>
     </main>
 
-    <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-sm">
-        <div class="bg-zinc-900 w-full max-w-md rounded-3xl p-8 text-center border border-white/10 shadow-2xl">
-            <h2 class="text-2xl font-bold mb-4 text-green-500">✅ Website Siap!</h2>
-            <p class="text-white/60 text-sm mb-6">Salin link di bawah ini. Jika terlalu panjang, gunakan situs <b>bit.ly</b> untuk memperpendeknya agar tidak error.</p>
+    <div id="modalHasil" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95">
+        <div class="glass relative w-full max-w-md rounded-[2.5rem] p-10 text-center border-white/20 scale-in shadow-2xl">
+            <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-2xl font-black mb-2 uppercase">Website Online!</h2>
+            <p class="text-white/40 text-xs mb-8">Link kustom Bapak sudah siap dibagikan:</p>
             
-            <textarea id="linkHasil" readonly class="w-full bg-black border border-white/20 rounded-xl p-4 text-blue-400 text-xs mb-6 h-24 outline-none"></textarea>
+            <input type="text" id="linkPendek" readonly 
+                class="w-full bg-black border border-white/10 rounded-2xl p-5 text-center text-blue-400 font-bold text-sm mb-8 outline-none focus:border-white/30">
             
-            <div class="flex flex-col gap-3">
-                <button onclick="copyKeClipboard()" class="w-full py-4 bg-white text-black rounded-xl font-bold">SALIN LINK</button>
-                <button onclick="tutupModal()" class="w-full py-4 bg-white/5 rounded-xl text-sm">TUTUP</button>
+            <div class="flex gap-2">
+                <button onclick="salinLink()" class="flex-1 py-4 bg-white text-black rounded-2xl font-bold uppercase text-xs tracking-widest">Salin Link</button>
+                <button onclick="document.getElementById('modalHasil').classList.add('hidden')" class="flex-1 py-4 bg-white/5 rounded-2xl font-bold uppercase text-xs tracking-widest border border-white/5">Tutup</button>
             </div>
         </div>
     </div>
 
     <script>
-        const input = document.getElementById('inputKode');
-        const view = document.getElementById('preview');
+        const editor = document.getElementById('kodeInput');
+        const preview = document.getElementById('livePreview');
 
-        // Live Preview
-        input.addEventListener('input', () => {
-            const doc = view.contentWindow.document;
-            doc.open(); doc.write(input.value); doc.close();
-        });
-
-        function terbitkan() {
-            const kode = input.value.trim();
-            if(!kode) return alert("Kodenya diisi dulu Pak Bos!");
-
-            // Enkripsi Kode
-            const encoded = btoa(encodeURIComponent(kode));
-            // Gunakan format link yang lebih aman untuk Netlify
-            const finalUrl = window.location.origin + "/?v=" + encoded;
-
-            document.getElementById('linkHasil').value = finalUrl;
-            document.getElementById('modal').classList.remove('hidden');
+        function updateLive() {
+            const doc = preview.contentWindow.document;
+            doc.open(); doc.write(editor.value); doc.close();
         }
 
-        function copyKeClipboard() {
-            const copyText = document.getElementById("linkHasil");
-            copyText.select();
-            document.execCommand("copy");
-            alert("Link Berhasil Disalin! Silakan perpendek di Bitly atau langsung kirim.");
+        async function prosesDeploy() {
+            const alias = document.getElementById('webName').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '-');
+            const kode = editor.value.trim();
+            const btn = document.getElementById('btnText');
+
+            if(!alias || !kode) return alert("Pak Bos, Nama Web & Kodenya diisi dulu ya!");
+
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            const data = btoa(encodeURIComponent(code));
+            const longUrl = `${window.location.origin}${window.location.pathname}?v=${data}`;
+
+            try {
+                // Gunakan Proxy Jembatan untuk menembus CORS browser
+                const proxy = "https://api.allorigins.win/get?url=";
+                const target = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}&alias=${alias}`;
+                
+                const res = await fetch(proxy + encodeURIComponent(target));
+                const json = await res.json();
+                const shortUrl = json.contents;
+
+                if (shortUrl && shortUrl.includes("tinyurl.com")) {
+                    document.getElementById('linkPendek').value = shortUrl;
+                } else {
+                    document.getElementById('linkPendek').value = longUrl;
+                    alert("Nama '" + alias + "' sudah ada yang punya, Bapak dikasih link standar ya.");
+                }
+            } catch (e) {
+                document.getElementById('linkPendek').value = longUrl;
+            }
+
+            document.getElementById('modalHasil').classList.remove('hidden');
+            btn.innerText = "Deploy";
+            btn.disabled = false;
         }
 
-        function tutupModal() {
-            document.getElementById('modal').classList.add('hidden');
+        function salinLink() {
+            const input = document.getElementById('linkPendek');
+            input.select();
+            document.execCommand('copy');
+            alert("Link berhasil disalin ke memori HP!");
         }
 
-        // Jalankan website jika ada data di URL
         window.onload = () => {
             const p = new URLSearchParams(window.location.search);
             if(p.has('v')) {
-                try {
-                    const h = decodeURIComponent(atob(p.get('v')));
-                    document.open(); document.write(h); document.close();
-                } catch(e) {
-                    document.body.innerHTML = "<h1 style='color:white; text-align:center;'>Maaf Pak, Data terlalu besar untuk link gratisan. Kurangi ukuran kodenya sedikit.</h1>";
-                }
+                // MODE PUBLIK
+                document.open(); 
+                document.write(decodeURIComponent(atob(p.get('v')))); 
+                document.close();
             } else {
-                input.value = "<h1>Selamat Datang di BKI Cloud</h1><p>Edit kode ini lalu klik Terbitkan.</p>";
-                const doc = view.contentWindow.document;
-                doc.open(); doc.write(input.value); doc.close();
+                // MODE EDITOR
+                editor.value = "\n<div style='text-align:center; padding-top:100px; font-family:sans-serif;'>\n  <h1 style='color:#fff; background:#000; padding:20px; display:inline-block;'>PT BKI CLOUD</h1>\n  <p>Tulis kode di kiri, Klik Deploy di atas!</p>\n</div>";
+                updateLive();
             }
         }
     </script>
